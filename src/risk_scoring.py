@@ -27,18 +27,18 @@ class RiskScorer:
     def calculate_rule_based_score(self, df: pd.DataFrame) -> pd.Series:
         """
         Calculate risk score based on business rules.
-        
+
         Parameters:
         -----------
         df : pd.DataFrame
             Transaction dataframe
-        
+
         Returns:
         --------
         pd.Series
             Risk scores (0-1)
         """
-        risk_score = pd.Series(0.0, index=df.index)
+        risk_score = pd.Series(0.0, index=df.index, dtype=np.float32)
         
         # High value transaction (+0.3)
         if 'high_value_transaction' in df.columns:
@@ -72,12 +72,12 @@ class RiskScorer:
     def calculate_model_based_score(self, X: pd.DataFrame) -> pd.Series:
         """
         Calculate risk score using ML model predictions.
-        
+
         Parameters:
         -----------
         X : pd.DataFrame
             Features
-        
+
         Returns:
         --------
         pd.Series
@@ -85,13 +85,17 @@ class RiskScorer:
         """
         if self.model is None:
             raise ValueError("Model not provided for model-based scoring")
-        
-        # Get probability predictions
+
+        # Get probability predictions for fraud class (assuming class 1 is fraud)
+        proba = self.model.predict_proba(X)
+        if proba.shape[1] != 2:
+            raise ValueError(f"Model predict_proba returned shape {proba.shape}, expected (n, 2) for binary classification")
         risk_score = pd.Series(
-            self.model.predict_proba(X),
-            index=X.index
+            proba[:, 1],
+            index=X.index,
+            dtype=np.float32
         )
-        
+
         return risk_score
     
     def calculate_hybrid_score(self, df: pd.DataFrame, X: pd.DataFrame, 
@@ -267,9 +271,7 @@ def analyze_suspicious_transactions(df: pd.DataFrame, model=None,
             X = preprocessor.encode_categorical(X)
             # Scale numerical features
             num_features = [col for col in config.NUMERICAL_FEATURES if col in X.columns]
-            X_scaled = X.copy()
-            X_scaled[num_features] = preprocessor.scaler.transform(X[num_features])
-            X = X_scaled
+            X[num_features] = preprocessor.scaler.transform(X[num_features])
         flagged_df = scorer.flag_suspicious_transactions(df, X, threshold)
     else:
         flagged_df = scorer.flag_suspicious_transactions(df, None, threshold)

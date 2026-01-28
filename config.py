@@ -39,7 +39,8 @@ RANDOM_FOREST_PARAMS = {
     'min_samples_leaf': 4,
     'random_state': RANDOM_STATE,
     'n_jobs': -1,
-    'class_weight': 'balanced'
+    'class_weight': 'balanced',
+    'verbose': 1
 }
 
 XGBOOST_PARAMS = {
@@ -50,7 +51,8 @@ XGBOOST_PARAMS = {
     'colsample_bytree': 0.8,
     'random_state': RANDOM_STATE,
     'n_jobs': -1,
-    'scale_pos_weight': 10
+    'scale_pos_weight': 10,
+    'verbosity': 1
 }
 
 # Output configuration

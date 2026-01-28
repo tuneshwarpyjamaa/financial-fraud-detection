@@ -202,19 +202,11 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ## 👤 Author
 
 Your Name
-- GitHub: [@yourusername](https://github.com/yourusername)
-- LinkedIn: [Your LinkedIn](https://linkedin.com/in/yourprofile)
+- GitHub: [tuneshwarpyjamaa](https://github.com/tuneshwarpyjamaa)
+- LinkedIn: [Your LinkedIn](https://www.linkedin.com/in/amish-b-harsoor/)
 
 ## 🙏 Acknowledgments
 
 - PaySim dataset creators: E. A. Lopez-Rojas, A. Elmir, and S. Axelsson
 - Kaggle community for dataset hosting
 - Scikit-learn and XGBoost development teams
-
-## 📧 Contact
-
-For questions or feedback, please open an issue or contact [your.email@example.com]
-
----
-
-**⭐ If you found this project helpful, please consider giving it a star!**

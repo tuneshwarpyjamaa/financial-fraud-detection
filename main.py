@@ -38,7 +38,7 @@ def main():
         
         # Load full dataset or sample for testing
         # Use sample_size=100000 for quick testing, None for full dataset
-        df, quality_report = data_loader.load_and_prepare(sample_size=None)
+        df, quality_report = data_loader.load_and_prepare(sample_size=100000)
         
         # Step 2: Feature Engineering
         print("\n" + "=" * 70)
