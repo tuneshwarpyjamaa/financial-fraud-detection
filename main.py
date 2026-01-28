@@ -24,16 +24,16 @@ def main():
     Main execution function for fraud detection pipeline.
     """
     print("=" * 70)
-    print("FINANCIAL FRAUD DETECTION ANALYSIS")
+    print("STARTING FINANCIAL FRAUD DETECTION CHECK")
     print("=" * 70)
-    print(f"Start Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print(f"Configuration: Random State = {config.RANDOM_STATE}")
+    print(f"Started at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"Settings: Random Seed (for consistent results) = {config.RANDOM_STATE}")
     print("=" * 70)
     
     try:
         # Step 1: Load Data
         print("\n" + "=" * 70)
-        print("STEP 1: DATA LOADING")
+        print("Step 1: Loading Data (Reading transaction records)")
         print("=" * 70)
         
         # Load full dataset or sample for testing
@@ -42,14 +42,14 @@ def main():
         
         # Step 2: Feature Engineering
         print("\n" + "=" * 70)
-        print("STEP 2: FEATURE ENGINEERING")
+        print("Step 2: Creating Features (Preparing data for analysis)")
         print("=" * 70)
         
         df_engineered = feature_engineering.engineer_features(df)
         
         # Step 3: Data Preprocessing
         print("\n" + "=" * 70)
-        print("STEP 3: DATA PREPROCESSING")
+        print("Step 3: Cleaning Data (Fixing and organizing information)")
         print("=" * 70)
         
         X_train, X_test, y_train, y_test, preprocessor = preprocessing.preprocess_pipeline(
@@ -58,7 +58,7 @@ def main():
         
         # Step 4: Model Training
         print("\n" + "=" * 70)
-        print("STEP 4: MODEL TRAINING AND EVALUATION")
+        print("Step 4: Training Models (Teaching computer to spot fraud)")
         print("=" * 70)
         
         model_results = models.train_and_evaluate_models(
@@ -67,7 +67,7 @@ def main():
         
         # Step 5: Risk Scoring
         print("\n" + "=" * 70)
-        print("STEP 5: RISK SCORING AND ANALYSIS")
+        print("Step 5: Checking Risks (Finding suspicious transfers)")
         print("=" * 70)
         
         # Use the best performing model (typically Random Forest)
@@ -84,7 +84,7 @@ def main():
         # Step 6: Generate Visualizations
         if config.GENERATE_PLOTS:
             print("\n" + "=" * 70)
-            print("STEP 6: GENERATING VISUALIZATIONS")
+            print("Step 6: Making Charts (Creating pictures to show results)")
             print("=" * 70)
             
             os.makedirs(config.RESULTS_DIR, exist_ok=True)
@@ -138,7 +138,7 @@ def main():
         # Step 7: Save Results
         if config.SAVE_RESULTS:
             print("\n" + "=" * 70)
-            print("STEP 7: SAVING RESULTS")
+            print("Step 7: Saving Results (Storing findings)")
             print("=" * 70)
             
             # Save flagged transactions
@@ -163,34 +163,35 @@ def main():
         
         # Final Summary
         print("\n" + "=" * 70)
-        print("EXECUTION SUMMARY")
+        print("WHAT WE DID:")
         print("=" * 70)
-        print(f"✓ Processed {len(df):,} transactions")
-        print(f"✓ Trained {len(model_results)} models")
-        print(f"✓ Best Model Accuracy: {model_results['random_forest']['metrics']['accuracy']*100:.2f}%")
-        print(f"✓ Flagged {len(flagged_only):,} suspicious transactions")
-        print(f"✓ Results saved to: {config.RESULTS_DIR}")
+        print(f"✓ We checked {len(df):,} money transfers")
+        print(f"✓ We tested {len(model_results)} different ways to find fraud")
+        print(f"✓ Best method was correct {model_results['random_forest']['metrics']['accuracy']*100:.2f}% of the time")
+        print(f"✓ We marked {len(flagged_only):,} transfers as possibly fake")
+        print(f"✓ Saved results in: {config.RESULTS_DIR}")
         print("=" * 70)
-        print(f"End Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        print(f"Finished at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
         print("=" * 70)
-        print("\n✅ ANALYSIS COMPLETE!")
+        print("\n✅ CHECK FINISHED!")
         
     except FileNotFoundError as e:
         print("\n" + "=" * 70)
-        print("ERROR: Dataset Not Found")
+        print("PROBLEM: Data File Missing")
         print("=" * 70)
         print(str(e))
-        print("\nPlease download the dataset from:")
-        print("https://www.kaggle.com/datasets/ealaxi/paysim1")
-        print("\nAnd place 'PS_20174392719_1491204439457_log.csv' in the data/ directory")
+        print("\nTo fix this:")
+        print("1. Go to: https://www.kaggle.com/datasets/ealaxi/paysim1")
+        print("2. Download the file: PS_20174392719_1491204439457_log.csv")
+        print("3. Put it in the 'data' folder")
         print("=" * 70)
         return 1
         
     except Exception as e:
         print("\n" + "=" * 70)
-        print("ERROR OCCURRED")
+        print("SORRY, SOMETHING WENT WRONG")
         print("=" * 70)
-        print(f"Error: {str(e)}")
+        print(f"Problem: {str(e)}")
         print("=" * 70)
         import traceback
         traceback.print_exc()

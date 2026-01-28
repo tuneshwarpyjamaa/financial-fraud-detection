@@ -1,11 +1,11 @@
-"""Runner script: download dataset from Kaggle then run the project.
+"""This script gets the data from Kaggle and then runs the fraud check.
 
-Usage:
+How to use:
     python run_with_data.py
 
-Notes:
-- Requires `kaggle` package and valid Kaggle credentials (kaggle.json in ~/.kaggle or
-  env vars `KAGGLE_USERNAME` and `KAGGLE_KEY`).
+Important:
+- You need the 'kaggle' tool and your Kaggle login info (kaggle.json file in ~/.kaggle or
+  set KAGGLE_USERNAME and KAGGLE_KEY in your environment).
 """
 import sys
 import os
@@ -18,26 +18,26 @@ from download_dataset import download_dataset
 
 
 def run():
-    print("Checking/downloading dataset...")
+    print("Getting the data file...")
     try:
         data_path = download_dataset()
-        print(f"Dataset ready at: {data_path}")
+        print(f"Data is ready here: {data_path}")
     except FileNotFoundError as e:
         print(str(e))
-        print("Follow instructions at https://www.kaggle.com/docs/api to configure credentials.")
+        print("Go to https://www.kaggle.com/docs/api for setup help.")
         return 1
     except Exception as e:
-        print(f"Failed to download dataset: {e}")
+        print(f"Could not get the data: {e}")
         return 1
 
     # Now run the main pipeline
-    print("Starting main pipeline...")
+    print("Now starting the fraud check...")
     try:
         import main
         exit_code = main.main()
         return exit_code
     except Exception as e:
-        print(f"Error running main: {e}")
+        print(f"Problem during check: {e}")
         import traceback
         traceback.print_exc()
         return 1
