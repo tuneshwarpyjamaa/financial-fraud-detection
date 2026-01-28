@@ -201,9 +201,9 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## 👤 Author
 
-Your Name
+Amish B Harsoor
 - GitHub: [tuneshwarpyjamaa](https://github.com/tuneshwarpyjamaa)
-- LinkedIn: [Your LinkedIn](https://www.linkedin.com/in/amish-b-harsoor/)
+- LinkedIn: [Amish B Harsoor](https://www.linkedin.com/in/amish-b-harsoor/)
 
 ## 🙏 Acknowledgments
 
