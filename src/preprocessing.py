@@ -8,6 +8,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from typing import Tuple
 import config
+import os
+import joblib
 
 class DataPreprocessor:
     """
@@ -183,11 +185,11 @@ class DataPreprocessor:
         
         return X, y
     
-    def split_data(self, X: pd.DataFrame, y: pd.Series, 
+    def split_data(self, X: pd.DataFrame, y: pd.Series,
                    test_size: float = None, random_state: int = None) -> Tuple:
         """
         Split data into training and testing sets.
-        
+
         Parameters:
         -----------
         X : pd.DataFrame
@@ -198,7 +200,7 @@ class DataPreprocessor:
             Test set size
         random_state : int, optional
             Random state for reproducibility
-        
+
         Returns:
         --------
         tuple
@@ -208,18 +210,53 @@ class DataPreprocessor:
             test_size = config.TEST_SIZE
         if random_state is None:
             random_state = config.RANDOM_STATE
-        
+
         X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=test_size, random_state=random_state, stratify=y
         )
-        
+
         print(f"\nData split:")
         print(f"Training set: {len(X_train):,} samples")
         print(f"Test set: {len(X_test):,} samples")
         print(f"Fraud rate in training: {y_train.mean()*100:.2f}%")
         print(f"Fraud rate in test: {y_test.mean()*100:.2f}%")
-        
+
         return X_train, X_test, y_train, y_test
+
+    def save_preprocessor(self, filepath: str = None):
+        """
+        Save preprocessor components (scaler and encoders).
+
+        Parameters:
+        -----------
+        filepath : str, optional
+            Path to save preprocessor
+        """
+        if filepath is None:
+            filepath = os.path.join(config.MODELS_DIR, 'preprocessor.pkl')
+
+        os.makedirs(os.path.dirname(filepath), exist_ok=True)
+        joblib.dump({
+            'scaler': self.scaler,
+            'label_encoders': self.label_encoders,
+            'feature_names': self.feature_names
+        }, filepath)
+        print(f"✓ Preprocessor saved to {filepath}")
+
+    def load_preprocessor(self, filepath: str):
+        """
+        Load preprocessor components.
+
+        Parameters:
+        -----------
+        filepath : str
+            Path to preprocessor file
+        """
+        data = joblib.load(filepath)
+        self.scaler = data['scaler']
+        self.label_encoders = data['label_encoders']
+        self.feature_names = data['feature_names']
+        print(f"✓ Preprocessor loaded from {filepath}")
 
 def preprocess_pipeline(df: pd.DataFrame, remove_outliers: bool = False) -> Tuple:
     """

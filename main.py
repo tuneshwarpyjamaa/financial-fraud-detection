@@ -55,7 +55,10 @@ def main():
         X_train, X_test, y_train, y_test, preprocessor = preprocessing.preprocess_pipeline(
             df_engineered, remove_outliers=False
         )
-        
+
+        # Save preprocessor for later use
+        preprocessor.save_preprocessor()
+
         # Step 4: Model Training
         print("\n" + "=" * 70)
         print("Step 4: Training Models (Teaching computer to spot fraud)")

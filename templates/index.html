@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Fraud Detection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+            color: white;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            background-color: rgba(17, 17, 17, 0.9);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+            width: 90%;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #00d4ff;
+            font-weight: 500;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .upload-section {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        input[type="file"] {
+            margin: 10px 0;
+            color: white;
+        }
+        button {
+            background: linear-gradient(135deg, #333 0%, #555 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: linear-gradient(135deg, #555 0%, #777 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        button:disabled {
+            background: #222;
+            cursor: not-allowed;
+            color: #666;
+            transform: none;
+            box-shadow: none;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+            color: white;
+        }
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+        .summary {
+            background: linear-gradient(135deg, #222 0%, #333 100%);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .summary h3 {
+            margin-top: 0;
+            color: #00d4ff;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .summary p {
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #444;
+        }
+        .summary p:last-child {
+            border-bottom: none;
+        }
+        .fraud-count {
+            color: red;
+            font-weight: bold;
+        }
+        .legit-count {
+            color: green;
+            font-weight: bold;
+        }
+        .fraudulent-txns {
+            background-color: #222;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        .fraudulent-txns h3 {
+            margin-top: 0;
+            color: white;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #444;
+        }
+        th {
+            background: linear-gradient(135deg, #333 0%, #555 100%);
+            color: white;
+            font-weight: 500;
+        }
+        tbody tr {
+            transition: background-color 0.3s ease;
+        }
+        tbody tr:hover {
+            background-color: #333;
+        }
+        .fraud-row {
+            background-color: #300;
+        }
+        .fraud-row:hover {
+            background-color: #400;
+        }
+        .error {
+            background-color: #300;
+            color: red;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .csv-format {
+            background-color: #222;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .csv-format h3 {
+            margin-top: 0;
+            color: white;
+        }
+        .csv-format ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .csv-format li {
+            margin: 5px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                padding: 20px;
+                margin: 10px auto;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .summary p {
+                flex-direction: column;
+                text-align: center;
+            }
+            table {
+                font-size: 14px;
+            }
+            th, td {
+                padding: 8px;
+            }
+            button {
+                width: 100%;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Financial Fraud Detection</h1>
+
+        <div class="csv-format">
+            <h3>Required CSV Format</h3>
+            <p>Your CSV file must contain these columns:</p>
+            <ul>
+                <li><strong>step</strong>: Integer (1-744) representing time step</li>
+                <li><strong>type</strong>: Transaction type (PAYMENT, TRANSFER, CASH_OUT, DEBIT, CASH_IN)</li>
+                <li><strong>amount</strong>: Numeric amount of transaction</li>
+                <li><strong>nameOrig</strong>: String identifier for origin account</li>
+                <li><strong>nameDest</strong>: String identifier for destination account</li>
+                <li><strong>oldbalanceOrg</strong>: Numeric old balance of origin account</li>
+                <li><strong>newbalanceOrig</strong>: Numeric new balance of origin account</li>
+                <li><strong>oldbalanceDest</strong>: Numeric old balance of destination account</li>
+                <li><strong>newbalanceDest</strong>: Numeric new balance of destination account</li>
+            </ul>
+        </div>
+
+        <div class="upload-section">
+            <form id="uploadForm" enctype="multipart/form-data">
+                <input type="file" id="csvFile" name="file" accept=".csv" required>
+                <br>
+                <button type="submit" id="submitBtn">Analyze Transactions</button>
+            </form>
+        </div>
+
+        <div class="loading" id="loading">
+            Analyzing transactions...
+        </div>
+
+        <div class="results" id="results">
+            <div class="summary" id="summary"></div>
+            <div class="fraudulent-txns" id="fraudulentTxns"></div>
+        </div>
+
+        <div class="error" id="error" style="display: none;"></div>
+    </div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            const error = document.getElementById('error');
+
+            // Show loading
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+            results.style.display = 'none';
+            error.style.display = 'none';
+
+            const formData = new FormData(e.target);
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+
+                if (response.ok) {
+                    results.style.display = 'block';
+
+                    // Summary
+                    const summary = document.getElementById('summary');
+                    summary.innerHTML = `
+                        <h3>Analysis Summary</h3>
+                        <p><strong>Total Money Moved:</strong> ₹${data.summary.total_amount.toLocaleString()}</p>
+                        <p><strong>Safe Money:</strong> <span class="legit-count">₹${data.summary.legit_amount.toLocaleString()}</span></p>
+                        <p><strong>Risky Money:</strong> <span class="fraud-count">₹${data.summary.fraud_amount.toLocaleString()}</span></p>
+                        <p><strong>Total Transactions Checked:</strong> ${data.summary.total_transactions.toLocaleString()}</p>
+                        <p><strong>Safe Transactions:</strong> <span class="legit-count">${(data.summary.total_transactions - data.summary.fraud_transactions).toLocaleString()}</span></p>
+                        <p><strong>Suspicious Transactions:</strong> <span class="fraud-count">${data.summary.fraud_transactions.toLocaleString()}</span></p>
+                        <p><strong>Risk Percentage:</strong> <span class="fraud-count">${data.summary.fraud_percentage}%</span> of all transactions look suspicious</p>
+                        <p><strong>Average Transaction Amount:</strong> ₹${data.summary.avg_transaction_amount.toLocaleString()}</p>
+                        <p><strong>Unique Origin Accounts:</strong> ${data.summary.unique_orig_accounts.toLocaleString()}</p>
+                        <p><strong>Unique Destination Accounts:</strong> ${data.summary.unique_dest_accounts.toLocaleString()}</p>
+                        <p><strong>Most Frequent Transaction Type:</strong> ${data.summary.most_frequent_type}</p>
+                        <p><strong>Average Fraud Probability:</strong> ${(data.summary.avg_fraud_probability * 100).toFixed(2)}%</p>
+                    `;
+
+                    // Fraudulent transactions
+                    const fraudulentTxns = document.getElementById('fraudulentTxns');
+                    if (data.fraudulent_transactions.length > 0) {
+                        let tableHtml = `
+                            <h3>Suspicious Transactions (Need Review)</h3>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Transaction Type</th>
+                                        <th>Amount</th>
+                                        <th>From Account</th>
+                                        <th>To Account</th>
+                                        <th>Suspicion Level</th>
+                                        <th>Risk Rating</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                        `;
+
+                        data.fraudulent_transactions.forEach(txn => {
+                            tableHtml += `
+                                <tr class="fraud-row">
+                                    <td>Step ${txn.step}</td>
+                                    <td>${txn.type}</td>
+                                    <td>₹${txn.amount.toLocaleString()}</td>
+                                    <td>${txn.nameOrig}</td>
+                                    <td>${txn.nameDest}</td>
+                                    <td>${(txn.fraud_probability * 100).toFixed(1)}% suspicious</td>
+                                    <td>${txn.risk_level}</td>
+                                </tr>
+                            `;
+                        });
+
+                        tableHtml += '</tbody></table>';
+                        fraudulentTxns.innerHTML = tableHtml;
+                    } else {
+                        fraudulentTxns.innerHTML = '<h3>Suspicious Transactions</h3><p>Good news! No suspicious transactions detected in this file.</p>';
+                    }
+                } else {
+                    error.style.display = 'block';
+                    error.textContent = data.error;
+                }
+
+            } catch (err) {
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+                error.style.display = 'block';
+                error.textContent = 'Failed to analyze file: ' + err.message;
+            }
+        });
+    </script>
+</body>
+</html></content>

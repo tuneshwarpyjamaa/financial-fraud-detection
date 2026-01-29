@@ -40,10 +40,10 @@ venv.bak/
 .DS_Store
 
 # Data files (large datasets)
-data/*.csv
-data/*.zip
-data/*.gz
-data/*.parquet
+data/**/*.csv
+data/**/*.zip
+data/**/*.gz
+data/**/*.parquet
 !data/README.md
 
 # Model files (can be large)
